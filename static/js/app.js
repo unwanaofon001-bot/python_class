@@ -133,12 +133,19 @@ function displayTasks(tasks) {
         editButton.dataset.taskId = task.id;
         editButton.setAttribute("aria-label", `Edit ${task.title}`);
 
+        editButton.addEventListener("click", function() {
+            const taskId = this.dataset.taskId;
+
+            console.log("Editing task:", taskId);
+        });
+
         const editIcon = document.createElement("span");
         editIcon.className = "material-symbols-outlined";
         editIcon.textContent = "edit";
 
         editButton.appendChild(editIcon);
-
+        
+        
         // Delete button
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";

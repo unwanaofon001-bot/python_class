@@ -172,7 +172,44 @@ def patch_priority(task_id):
                 "priorities": priorities
             }), 200
 
+@app.route("/tasks/<int:task_id>", methods=["PUT"])
+def update_task(task_id):
+    if not request.is_json:
+        return jsonify({
+            "message": "Enter a valid json"
+        }), 400
+    try:
+        data = request.json
+        
+        title = data["title"]
+        client = data["client"]
+        recipient = data["recipient"]
+        priority = data["priority"]
+        due_date = data["due_date"]
+    except KeyError as error:
+        return jsonify({
+            "message": "Field required",
+            "Field": error.args[0]
+        }), 400
 
+    update = database.update_task_from_db(task_id, title, client, recipient, priority, due_date)
+    if update == "error":
+        return jsonify({
+            "message": "Failed to update task",
+            "field": task_id
+        }), 500
+    elif update == "not_found":
+        return jsonify({
+            "message": "id not found",
+            "task_id": task_id
+        }), 404
+    else:
+        return jsonify({
+            "message": "Task update successful",
+            "task_id": task_id
+        }), 200
+
+    
 if __name__ == "__main__":
     app.run(debug=True, port=7000)
 

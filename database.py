@@ -190,7 +190,38 @@ def get_task_from_db(task_id):
             print(f"Database error8: {e}")
             return "error"
     finally:            
-        connection.close()    
+        connection.close()  
+
+def update_task_from_db(task_id, title, client, recipient, priority, due_date):
+    connection = get_connection()
+
+    try: 
+        cursor = connection.execute(
+            """
+            UPDATE tasks
+            SET title = ?, client = ?, recipient = ?, priority = ?, due_date = ?
+            WHERE id = ?    
+            """, ( title, client, recipient, priority, due_date, task_id)
+        )
+
+        if cursor.rowcount == 0:
+            print("Task not found")
+            return "not_found"
+        else:
+            print("Task edited successfully")
+            connection.commit()
+            return True    
+    except sqlite3.Error as e:
+            connection.rollback()
+            print(f"Database error5: {e}")
+            return "error" 
+    finally:       
+        connection.close()        
+    
+
+    
+
+
         
 
 
